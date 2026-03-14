@@ -1,0 +1,59 @@
+@startuml class_diagram
+skinparam classAttributeIconSize 0
+
+interface ContentProvider <<interface>> {
+    +GetContent(): string
+    +UpdateContent(data: string): bool
+}
+
+class Person <<struct>> {
+    #ID: int
+    #FirstName: string
+    #LastName: string
+    #Email: string
+    +GetFullName(): string
+}
+
+class Student <<struct>> {
+    -EnrolledDate: time.Time
+    -CompletedCourses: int
+    +SubmitAssignment(id: int): error
+    +ViewGrades(): []int
+}
+
+class Instructor <<struct>> {
+    -Specialization: string
+    -Rating: float64
+    +CreateCourse(title: string): Course
+    +GradeAssignment(sub: Submission): bool
+}
+
+class Course <<struct>> {
+    -Title: string
+    -Description: string
+    -Price: float64
+    +GetStudentsCount(): int
+    +IsActive(): bool
+}
+
+class Lesson <<struct>> {
+    -Title: string
+    -DurationMinutes: int
+    -VideoURL: string
+    +Play(): void
+}
+
+class Enrollment <<struct>> {
+    -Progress: float64
+    -StartDate: time.Time
+    +UpdateProgress(value: float64): void
+}
+
+Person <|-- Student : встраивание
+Person <|-- Instructor : встраивание
+Lesson ..|> ContentProvider : реализует
+Course "1" o-- "many" Lesson : содержит
+Student "1" -- "many" Enrollment : имеет
+Course "1" -- "many" Enrollment : включает
+
+@endum

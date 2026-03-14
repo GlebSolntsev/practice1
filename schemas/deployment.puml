@@ -1,0 +1,47 @@
+@startuml deployment_diagram
+skinparam nodeStyle box
+
+node "Client Device" as Client {
+    node "Web Browser" {
+        artifact "React SPA (Static Files)" <<artifact>> as SPA
+    }
+    node "Mobile OS (iOS/Android)" {
+        artifact "Mobile App Binary" <<artifact>> as MobileApp
+    }
+}
+
+node "Cloud Infrastructure (AWS/GCP/Azure)" {
+
+    node "API Gateway / Load Balancer" as Gateway {
+        artifact "Nginx / Traefik" <<artifact>> as LB
+    }
+
+    node "Application Server (Docker Cluster)" as AppServer {
+        node "Auth Container" {
+            artifact "auth_service.exe" <<artifact>> as AuthBin
+        }
+        node "Course Container" {
+            artifact "course_service.exe" <<artifact>> as CourseBin
+        }
+        node "Education Container" {
+            artifact "education_service.exe" <<artifact>> as EduBin
+        }
+    }
+
+    node "Database Server (Managed RDS)" as DBServer {
+        database "PostgreSQL Instance" as Postgres
+        database "Redis Instance" as RedisCache
+    }
+
+    node "Object Storage" as S3Node {
+        artifact "Course Videos & PDFs" <<artifact>> as MediaFiles
+    }
+}
+
+Client -- Gateway : HTTPS (Port 443)
+Gateway -- AppServer : HTTP / gRPC
+AppServer -- DBServer : TCP/IP (Port 5432, 6379)
+AppServer -- S3Node : HTTPS (S3 API)
+SPA -- Gateway : REST API Calls
+
+@endum

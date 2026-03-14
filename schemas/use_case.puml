@@ -1,0 +1,45 @@
+@startuml use_case
+skinparam actorStyle awesome
+
+left to right direction
+
+actor "Студент" as Student
+actor "Преподаватель" as Teacher
+actor "Администратор" as Admin
+
+rectangle "Платформа онлайн-обучения" {
+    (Регистрация) as UC_Reg
+    (Вход в систему) as UC_Login
+    (Просмотр материалов курса) as UC_View
+    (Выполнение теста) as UC_Test
+    (Загрузка задания) as UC_Upload
+    (Проверка задания) as UC_Grade
+    (Создание курса) as UC_Create
+    (Управление пользователями) as UC_Users
+    (Техническая поддержка) as UC_Support
+    
+    (Аутентификация) as UC_Auth
+    (Получение сертификата) as UC_Cert
+}
+
+Student --> UC_Reg
+Student --> UC_Login
+Student --> UC_View
+Student --> UC_Test
+Student --> UC_Upload
+
+Teacher --> UC_Login
+Teacher --> UC_Create
+Teacher --> UC_Grade
+Teacher --> UC_View
+
+Admin --> UC_Login
+Admin --> UC_Users
+Admin --> UC_Support
+
+UC_Login ..> UC_Auth : <<include>>
+UC_Reg ..> UC_Auth : <<include>>
+UC_Test <.. UC_Cert : <<extend>>
+UC_Grade <.. UC_Cert : <<extend>>
+
+@endum

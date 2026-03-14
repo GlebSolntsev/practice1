@@ -1,0 +1,52 @@
+@startuml sequence_diagram
+skinparam sequenceMessageAlign center
+skinparam responseMessageBelowArrow true
+
+actor "Студент" as Student
+participant "Интерфейс Теста" as UI
+participant "Сервис Обучения" as Service
+database "База Данных" as DB
+
+Student -> UI : Начать тест (testID)
+activate UI
+
+UI -> Service : Запросить вопросы (testID)
+activate Service
+Service -> DB : FindTest(testID)
+activate DB
+DB --> Service : TestData struct
+deactivate DB
+Service --> UI : Список вопросов
+deactivate Service
+
+UI --> Student : Отображение вопросов
+
+Student -> UI : Отправить ответы
+UI -> Service : SubmitAnswers(answers)
+activate Service
+
+Service -> Service : Рассчитать балл (score)
+
+alt score >= passingScore
+    Service -> DB : SaveResult(studentID, score, passed=true)
+    activate DB
+    DB --> Service : Success
+    deactivate DB
+    
+    Service -> Service : GenerateCertificate()
+    Service --> UI : Результат: Сдан + Ссылка на сертификат
+    UI --> Student : Поздравление и сертификат
+else score < passingScore
+    Service -> DB : SaveResult(studentID, score, passed=false)
+    activate DB
+    DB --> Service : Success
+    deactivate DB
+    
+    Service --> UI : Результат: Не сдан
+    UI --> Student : Сообщение о пересдаче
+end
+
+deactivate Service
+deactivate UI
+
+@endum

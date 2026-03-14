@@ -1,0 +1,41 @@
+@startuml component_diagram
+skinparam componentStyle uml2
+
+package "Frontend Layer (React/Vue)" {
+    [Web Application] as WebApp
+    [Mobile App] as MobileApp
+}
+
+package "API Gateway / Backend (Go/Fiber)" as Backend {
+    interface "REST API" as HTTP_API
+    
+    node "Microservices" {
+        [Auth Service] as Auth
+        [Course Service] as CourseSrv
+        [Education Service] as EduSrv
+    }
+}
+
+package "Data Layer" as Storage {
+    database "PostgreSQL" as MainDB
+    database "Redis" as Cache
+}
+
+package "External Services" {
+    [S3 Storage] as S3
+    [Email/Notification Service] as Notify
+}
+
+WebApp --( HTTP_API
+MobileApp --( HTTP_API
+
+HTTP_API -- Auth
+HTTP_API -- CourseSrv
+HTTP_API -- EduSrv
+
+Auth --( "postgres://" : MainDB
+CourseSrv --( "postgres://" : MainDB
+EduSrv --( "redis://" : Cache
+
+CourseSrv ..> S3 : "upload/stream (HTTPS)"
+EduSrv ..> Notify : "send event (gRPC/AMQP)"
